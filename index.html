@@ -629,7 +629,7 @@
       <form id="form-login">
         <div class="field">
           <label id="lbl-login-user" for="login-email">E-mail ou Login da Empresa</label>
-          <input type="text" id="login-email" required placeholder="empresa@email.com" autocomplete="username" />
+          <input type="text" id="login-email" required placeholder="Digite seu e-mail ou login" autocomplete="username" />
         </div>
         <div class="field">
           <label for="login-senha">Senha</label>
@@ -911,7 +911,7 @@
         $('login-heading').textContent = 'Acesso da Empresa';
         $('login-sub').textContent = 'Entre com o login e senha enviados após a ativação.';
         $('lbl-login-user').textContent = 'E-mail ou Login da Empresa';
-        $('login-email').placeholder = 'empresa@email.com';
+        $('login-email').placeholder = 'Digite seu e-mail ou login';
         $('btn-submit-login').className = 'btn btn-primary';
         $('box-zap-ajuda').classList.remove('hidden');
       } else {
@@ -920,7 +920,7 @@
         $('login-heading').textContent = 'Painel do Administrador';
         $('login-sub').textContent = 'Área restrita para cadastrar e liberar empresas.';
         $('lbl-login-user').textContent = 'E-mail do Administrador';
-        $('login-email').placeholder = 'passonicarol@gmail.com';
+        $('login-email').placeholder = 'Digite seu e-mail de administrador';
         $('btn-submit-login').className = 'btn btn-amber';
         $('box-zap-ajuda').classList.add('hidden');
       }

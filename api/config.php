@@ -2,6 +2,9 @@
 // ============================================================================
 // CONFIGURAÇÃO DO BANCO DE DADOS (HOSTGATOR / MYSQL) - RETIRAFÁCIL
 // ============================================================================
+ini_set('display_errors', '0');
+error_reporting(E_ALL);
+
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'SEU_BANCO_AQUI');
 define('DB_USER', 'SEU_USUARIO_MYSQL_AQUI');
@@ -13,6 +16,7 @@ define('ADMIN_EMAIL_PADRAO', 'passonicarol@gmail.com');
 define('ADMIN_SENHA_PADRAO', 'Carol@2026');
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 function jsonResponse($data, $status = 200) {
     http_response_code($status);
@@ -32,6 +36,6 @@ function getDB() {
         ]);
         return $pdo;
     } catch (PDOException $e) {
-        jsonResponse(['erro' => 'Erro ao conectar no banco de dados. Verifique api/config.php.'], 500);
+        jsonResponse(['erro' => 'Erro ao conectar no banco de dados. Confira DB_NAME, DB_USER e DB_PASS em api/config.php.'], 500);
     }
 }

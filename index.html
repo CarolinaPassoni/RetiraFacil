@@ -65,6 +65,7 @@
       z-index: 50;
       background: rgba(7, 11, 20, 0.85);
       backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
     }
     body.light .topbar { background: rgba(255, 255, 255, 0.88); }
@@ -232,6 +233,7 @@
       font-size: 22px;
       font-weight: 900;
       color: #34d399;
+      text-align: right;
     }
     body.light .sales-price { color: #059669; }
     .btn-buy-zap {
@@ -254,6 +256,7 @@
     .login-card {
       background: var(--surface);
       backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 26px;
@@ -279,6 +282,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .login-tab.active-emp {
       background: linear-gradient(135deg, #06b6d4, #3b82f6);
@@ -293,6 +297,7 @@
     .card {
       background: var(--surface);
       backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 22px;
@@ -348,9 +353,10 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.12s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary {
       background: linear-gradient(135deg, #06b6d4, #3b82f6);
       color: #ffffff;
@@ -527,6 +533,7 @@
       background: #0f172a; color: #fff; border: 1px solid var(--primary);
       padding: 11px 20px; border-radius: 99px; font-size: 13px; font-weight: 600;
       opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -610,8 +617,8 @@
 
     <div class="login-card">
       <div class="login-tabs">
-        <button type="button" class="login-tab active-emp" id="tab-emp" onclick="setLoginMode('empresa')">🏢 Sou Empresa</button>
-        <button type="button" class="login-tab" id="tab-adm" onclick="setLoginMode('admin')">🔐 Sou Admin</button>
+        <button type="button" class="login-tab active-emp" id="tab-emp">🏢 Sou Empresa</button>
+        <button type="button" class="login-tab" id="tab-adm">🔐 Sou Admin</button>
       </div>
 
       <h3 id="login-heading" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; margin-bottom:4px;">Acesso da Empresa</h3>
@@ -621,12 +628,12 @@
 
       <form id="form-login">
         <div class="field">
-          <label id="lbl-login-user">E-mail ou Login da Empresa</label>
-          <input type="text" id="login-email" required placeholder="empresa@email.com" />
+          <label id="lbl-login-user" for="login-email">E-mail ou Login da Empresa</label>
+          <input type="text" id="login-email" required placeholder="empresa@email.com" autocomplete="username" />
         </div>
         <div class="field">
-          <label>Senha</label>
-          <input type="password" id="login-senha" required placeholder="••••••••" />
+          <label for="login-senha">Senha</label>
+          <input type="password" id="login-senha" required placeholder="••••••••" autocomplete="current-password" />
         </div>
         <button type="submit" class="btn btn-primary" id="btn-submit-login" style="width:100%; margin-top:4px;">Entrar no Sistema →</button>
       </form>
@@ -650,45 +657,45 @@
     <div class="card">
       <div class="section-header">
         <div class="section-title">➕ Cadastrar e Liberar Nova Empresa (Pós-Pagamento WhatsApp)</div>
-        <button type="button" class="icon-btn" onclick="alterarSenhaAdmin()">🔑 Alterar Senha Admin</button>
+        <button type="button" class="icon-btn" id="btn-alterar-senha-admin">🔑 Alterar Senha Admin</button>
       </div>
       <form id="form-nova-empresa">
         <div class="grid-3">
           <div class="field">
-            <label>Nome da Empresa *</label>
+            <label for="new-emp-nome">Nome da Empresa *</label>
             <input type="text" id="new-emp-nome" required placeholder="Ex: Confeitaria Doce Mel" />
           </div>
           <div class="field">
-            <label>Responsável</label>
+            <label for="new-emp-resp">Responsável</label>
             <input type="text" id="new-emp-resp" placeholder="Ex: Maria Oliveira" />
           </div>
           <div class="field">
-            <label>WhatsApp do Cliente</label>
+            <label for="new-emp-zap">WhatsApp do Cliente</label>
             <input type="text" id="new-emp-zap" placeholder="Ex: 28999887766" />
           </div>
         </div>
         <div class="grid-3">
           <div class="field">
-            <label>Login / E-mail de Acesso *</label>
+            <label for="new-emp-login">Login / E-mail de Acesso *</label>
             <input type="text" id="new-emp-login" required placeholder="Ex: docemel@gmail.com" />
           </div>
           <div class="field">
-            <label>Senha de Acesso *</label>
+            <label for="new-emp-senha">Senha de Acesso *</label>
             <input type="text" id="new-emp-senha" required placeholder="Ex: doce2026" />
           </div>
           <div class="field">
-            <label>Valor Pago (R$)</label>
+            <label for="new-emp-valor">Valor Pago (R$)</label>
             <input type="number" step="0.01" id="new-emp-valor" value="15.00" />
           </div>
         </div>
-        <button type="submit" class="btn btn-amber">✅ Cadastrar e Liberar Empresa</button>
+        <button type="submit" class="btn btn-amber" id="btn-criar-empresa">✅ Cadastrar e Liberar Empresa</button>
       </form>
     </div>
 
     <div class="card">
       <div class="section-header">
         <div class="section-title">🏢 Empresas Cadastradas</div>
-        <button type="button" class="icon-btn" onclick="carregarEmpresasAdmin()">🔄 Atualizar</button>
+        <button type="button" class="icon-btn" id="btn-refresh-empresas">🔄 Atualizar</button>
       </div>
       <div id="adm-lista-empresas"></div>
     </div>
@@ -704,21 +711,21 @@
         </div>
         <div class="grid-2">
           <div class="field">
-            <label>Nome da Empresa / Profissional</label>
+            <label for="emp-nome">Nome da Empresa / Profissional</label>
             <input type="text" id="emp-nome" />
           </div>
           <div class="field">
-            <label>WhatsApp / Telefone</label>
+            <label for="emp-tel">WhatsApp / Telefone</label>
             <input type="text" id="emp-tel" />
           </div>
         </div>
         <div class="grid-2" style="margin-bottom: 0;">
           <div class="field" style="margin-bottom: 0;">
-            <label>Endereço ou CNPJ / CPF</label>
+            <label for="emp-doc">Endereço ou CNPJ / CPF</label>
             <input type="text" id="emp-doc" placeholder="Ex: Rua Central, 120 - Centro" />
           </div>
           <div class="field" style="margin-bottom: 0;">
-            <label>Sua Logo (opcional)</label>
+            <label for="emp-logo">Sua Logo (opcional)</label>
             <input type="file" id="emp-logo" accept="image/*" style="padding: 8px 10px; font-size: 12px;" />
           </div>
         </div>
@@ -737,28 +744,28 @@
 
         <div class="grid-2">
           <div class="field">
-            <label>Nome do Cliente *</label>
+            <label for="cli-nome">Nome do Cliente *</label>
             <input type="text" id="cli-nome" placeholder="Ex: João da Silva" />
           </div>
           <div class="field">
-            <label>WhatsApp ou CPF do Cliente</label>
+            <label for="cli-doc">WhatsApp ou CPF do Cliente</label>
             <input type="text" id="cli-doc" placeholder="Ex: (28) 98888-1111" />
           </div>
         </div>
 
         <div class="grid-2">
           <div class="field">
-            <label>Produto / Equipamento / Pedido *</label>
+            <label for="item-nome">Produto / Equipamento / Pedido *</label>
             <input type="text" id="item-nome" placeholder="Ex: iPhone 13 / Bolo 2kg / Edredom" />
           </div>
           <div class="field">
-            <label>Valor / Situação</label>
+            <label for="item-valor">Valor / Situação</label>
             <input type="text" id="item-valor" placeholder="Ex: R$ 150,00 (Pago via Pix)" />
           </div>
         </div>
 
         <div class="field">
-          <label>Estado do Item & Observações</label>
+          <label for="item-obs">Estado do Item & Observações</label>
           <textarea id="item-obs" placeholder="Ex: Item conferido e testado na presença do cliente, sem avarias."></textarea>
           <div class="chips">
             <button type="button" class="chip" data-obs="Item conferido e testado na presença do cliente, em perfeito estado.">✓ Conferido e testado</button>
@@ -844,8 +851,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    'use strict';
+
     const API = './api/index.php';
-    const ADMIN_WHATSAPP = '5528999863947';
     let loginMode = 'empresa';
     let empresaAtual = null;
     let tipoAtual = 'ENTREGA';
@@ -853,6 +861,7 @@
     let logoDataUrl = '';
     let hasSignature = false;
     let cacheComprovantes = [];
+    let cacheEmpresasAdmin = [];
 
     const $ = id => document.getElementById(id);
 
@@ -860,11 +869,37 @@
       const t = $('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
+      setTimeout(() => t.classList.remove('show'), 3000);
     }
 
     function escapeHtml(s) {
-      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function apiRequest(acao, body = null) {
+      const opts = {
+        method: body ? 'POST' : 'GET',
+        credentials: 'same-origin',
+        headers: body ? { 'Content-Type': 'application/json' } : {}
+      };
+      if (body) opts.body = JSON.stringify(body);
+      const res = await fetch(`${API}?acao=${encodeURIComponent(acao)}&t=${Date.now()}`, opts);
+      const raw = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(raw);
+      } catch (e) {
+        throw new Error('Servidor PHP não respondeu em JSON. Verifique se subiu para a hospedagem PHP (HostGator) e configurou api/config.php.');
+      }
+      if (!res.ok) {
+        throw new Error(data.erro || 'Erro ao processar requisição.');
+      }
+      return data;
     }
 
     function setLoginMode(mode) {
@@ -891,6 +926,9 @@
       }
     }
 
+    $('tab-emp').addEventListener('click', () => setLoginMode('empresa'));
+    $('tab-adm').addEventListener('click', () => setLoginMode('admin'));
+
     function mostrarTela(tela) {
       $('view-auth').classList.add('hidden');
       $('view-admin').classList.add('hidden');
@@ -911,19 +949,20 @@
         $('view-empresa').classList.remove('hidden');
         preencherDadosEmpresa();
         carregarComprovantesEmpresa();
-        setTimeout(resizeCanvas, 60);
+        setTimeout(resizeCanvas, 80);
       }
     }
 
     // Checar sessão ativa ao carregar
     window.addEventListener('DOMContentLoaded', async () => {
-      if (localStorage.getItem('retirafacil_theme') === 'light') document.body.classList.add('light');
+      if (localStorage.getItem('retirafacil_theme') === 'light') {
+        document.body.classList.add('light');
+      }
       const params = new URLSearchParams(window.location.search);
       if (params.get('admin') === '1') setLoginMode('admin');
 
       try {
-        const res = await fetch(`${API}?acao=sessao`);
-        const data = await res.json();
+        const data = await apiRequest('sessao');
         if (data.logado) {
           if (data.role === 'admin') return mostrarTela('admin');
           if (data.role === 'empresa') {
@@ -939,23 +978,17 @@
     $('form-login').addEventListener('submit', async e => {
       e.preventDefault();
       const errEl = $('login-error');
+      const btn = $('btn-submit-login');
       errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+
       const acao = loginMode === 'admin' ? 'login_admin' : 'login_empresa';
       try {
-        const res = await fetch(`${API}?acao=${acao}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            email: $('login-email').value.trim(),
-            senha: $('login-senha').value
-          })
+        const data = await apiRequest(acao, {
+          email: $('login-email').value.trim(),
+          senha: $('login-senha').value
         });
-        const data = await res.json();
-        if (!res.ok) {
-          errEl.textContent = data.erro || 'Erro ao entrar.';
-          errEl.classList.remove('hidden');
-          return;
-        }
         $('login-senha').value = '';
         if (data.role === 'admin') {
           mostrarTela('admin');
@@ -964,86 +997,141 @@
           mostrarTela('empresa');
         }
       } catch (err) {
-        errEl.textContent = 'Falha de conexão com o servidor.';
+        errEl.textContent = err.message || 'Erro ao entrar.';
         errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Sistema →';
       }
     });
 
     $('btn-logout').addEventListener('click', async () => {
-      await fetch(`${API}?acao=logout`);
+      try { await apiRequest('logout'); } catch (e) {}
       empresaAtual = null;
       mostrarTela('auth');
     });
 
     // =========================================================================
-    // FUNÇÕES DO PAINEL ADMIN
+    // PAINEL DO ADMIN
     // =========================================================================
     async function carregarEmpresasAdmin() {
-      const res = await fetch(`${API}?acao=listar_empresas`);
-      const data = await res.json();
-      const lista = data.empresas || [];
-
-      const ativas = lista.filter(e => parseInt(e.ativo) === 1).length;
-      const bloq = lista.length - ativas;
-      const fat = lista.reduce((acc, e) => acc + parseFloat(e.valor_pago || 0), 0);
-
-      $('adm-kpi-total').textContent = lista.length;
-      $('adm-kpi-ativas').textContent = ativas;
-      $('adm-kpi-bloq').textContent = bloq;
-      $('adm-kpi-fat').textContent = 'R$ ' + fat.toFixed(2).replace('.', ',');
-
       const box = $('adm-lista-empresas');
-      if (!lista.length) {
-        box.innerHTML = '<p style="font-size:13px; color:var(--muted);">Nenhuma empresa cadastrada ainda.</p>';
-        return;
+      try {
+        const data = await apiRequest('listar_empresas');
+        const lista = data.empresas || [];
+        cacheEmpresasAdmin = lista;
+
+        const ativas = lista.filter(e => parseInt(e.ativo, 10) === 1).length;
+        const bloq = lista.length - ativas;
+        const fat = lista.reduce((acc, e) => acc + parseFloat(e.valor_pago || 0), 0);
+
+        $('adm-kpi-total').textContent = lista.length;
+        $('adm-kpi-ativas').textContent = ativas;
+        $('adm-kpi-bloq').textContent = bloq;
+        $('adm-kpi-fat').textContent = 'R$ ' + fat.toFixed(2).replace('.', ',');
+
+        if (!lista.length) {
+          box.innerHTML = '<p style="font-size:13px; color:var(--muted);">Nenhuma empresa cadastrada ainda.</p>';
+          return;
+        }
+
+        box.innerHTML = lista.map((e, idx) => {
+          const isAtivo = parseInt(e.ativo, 10) === 1;
+          const zapNum = (e.whatsapp || '').replace(/\D/g, '');
+          const linkSistema = window.location.origin + window.location.pathname;
+          const msgCredenciais = [
+            `Olá${e.responsavel ? ' ' + e.responsavel : ''}! Seu acesso ao sistema *RetiraFácil* foi liberado ✅`,
+            '',
+            `🔗 *Link:* ${linkSistema}`,
+            `👤 *Login:* ${e.email_login}`,
+            `🔑 *Senha:* ${e.senha_visivel || '(definida no cadastro)'}`,
+            '',
+            'Qualquer dúvida estou à disposição!'
+          ].join('\n');
+
+          const zapLink = zapNum.length >= 10
+            ? `https://wa.me/${zapNum.startsWith('55') ? zapNum : '55' + zapNum}?text=${encodeURIComponent(msgCredenciais)}`
+            : `https://wa.me/?text=${encodeURIComponent(msgCredenciais)}`;
+
+          return `
+            <div class="emp-row">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                  <strong style="font-size:15px;">${escapeHtml(e.nome)}</strong>
+                  <span class="${isAtivo ? 'badge-on' : 'badge-off'}">${isAtivo ? 'LIBERADA' : 'BLOQUEADA'}</span>
+                </div>
+                <div style="font-size:12px; color:var(--muted);">
+                  Login: <strong style="color:var(--text);">${escapeHtml(e.email_login)}</strong> •
+                  Senha: <strong style="color:#38bdf8;">${escapeHtml(e.senha_visivel || '****')}</strong> •
+                  Comprovantes: ${e.total_comprovantes || 0}
+                </div>
+              </div>
+              <div style="display:flex; gap:7px; flex-wrap:wrap;">
+                <a href="${zapLink}" target="_blank" rel="noopener noreferrer" class="icon-btn btn-zap-top">📲 Enviar Login no Zap</a>
+                <button type="button" class="icon-btn" data-admin-action="toggle" data-idx="${idx}">
+                  ${isAtivo ? '🔒 Bloquear' : '🔓 Liberar'}
+                </button>
+                <button type="button" class="icon-btn" data-admin-action="senha" data-idx="${idx}">🔑 Senha</button>
+                <button type="button" class="icon-btn" style="color:#f87171;" data-admin-action="excluir" data-idx="${idx}">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<p style="font-size:13px; color:#fca5a5;">⚠️ ${escapeHtml(err.message)}</p>`;
       }
-
-      box.innerHTML = lista.map(e => {
-        const isAtivo = parseInt(e.ativo) === 1;
-        const zapNum = (e.whatsapp || '').replace(/\D/g, '');
-        const msgCredenciais = `Olá${e.responsavel ? ' ' + e.responsavel : ''}! Seu acesso ao sistema *RetiraFácil* foi liberado ✅
-
-🔗 *Link:* ${window.location.origin}${window.location.pathname}
-👤 *Login:* ${e.email_login}
-🔑 *Senha:* ${e.senha_visivel || '(definida no cadastro)'}
-
-Qualquer dúvida estou à disposição!`;
-        const zapLink = zapNum.length >= 10
-          ? `https://wa.me/${zapNum.startsWith('55') ? zapNum : '55' + zapNum}?text=${encodeURIComponent(msgCredenciais)}`
-          : `https://wa.me/?text=${encodeURIComponent(msgCredenciais)}`;
-
-        return `
-          <div class="emp-row">
-            <div>
-              <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-                <strong style="font-size:15px;">${escapeHtml(e.nome)}</strong>
-                <span class="${isAtivo ? 'badge-on' : 'badge-off'}">${isAtivo ? 'LIBERADA' : 'BLOQUEADA'}</span>
-              </div>
-              <div style="font-size:12px; color:var(--muted);">
-                Login: <strong style="color:var(--text);">${escapeHtml(e.email_login)}</strong> •
-                Senha: <strong style="color:#38bdf8;">${escapeHtml(e.senha_visivel || '****')}</strong> •
-                Comprovantes: ${e.total_comprovantes || 0}
-              </div>
-            </div>
-            <div style="display:flex; gap:7px; flex-wrap:wrap;">
-              <a href="${zapLink}" target="_blank" rel="noopener noreferrer" class="icon-btn btn-zap-top">📲 Enviar Login no Zap</a>
-              <button type="button" class="icon-btn" onclick="alternarStatusEmpresa(${e.id}, ${isAtivo ? 0 : 1})">
-                ${isAtivo ? '🔒 Bloquear' : '🔓 Liberar'}
-              </button>
-              <button type="button" class="icon-btn" onclick="resetarSenhaEmpresa(${e.id}, '${escapeHtml(e.nome)}')">🔑 Senha</button>
-              <button type="button" class="icon-btn" style="color:#f87171;" onclick="excluirEmpresa(${e.id}, '${escapeHtml(e.nome)}')">🗑️</button>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
+
+    $('adm-lista-empresas').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-admin-action]');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.idx, 10);
+      const emp = cacheEmpresasAdmin[idx];
+      if (!emp) return;
+      const action = btn.dataset.adminAction;
+
+      try {
+        if (action === 'toggle') {
+          const novoStatus = parseInt(emp.ativo, 10) === 1 ? 0 : 1;
+          await apiRequest('alternar_status_empresa', { id: emp.id, ativo: novoStatus });
+          showToast(novoStatus ? '🔓 Empresa liberada!' : '🔒 Acesso bloqueado!');
+          carregarEmpresasAdmin();
+        } else if (action === 'senha') {
+          const nova = prompt(`Digite a nova senha para "${emp.nome}" (mín. 4 caracteres):`);
+          if (!nova || nova.trim().length < 4) return;
+          await apiRequest('resetar_senha_empresa', { id: emp.id, nova_senha: nova.trim() });
+          showToast('🔑 Senha atualizada!');
+          carregarEmpresasAdmin();
+        } else if (action === 'excluir') {
+          if (!confirm(`Tem certeza que deseja excluir "${emp.nome}" e todos os comprovantes dela?`)) return;
+          await apiRequest('excluir_empresa', { id: emp.id });
+          showToast('Empresa excluída.');
+          carregarEmpresasAdmin();
+        }
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      }
+    });
+
+    $('btn-refresh-empresas').addEventListener('click', carregarEmpresasAdmin);
+
+    $('btn-alterar-senha-admin').addEventListener('click', async () => {
+      const nova = prompt('Digite a nova senha do Administrador (mínimo 6 caracteres):');
+      if (!nova || nova.trim().length < 6) return;
+      try {
+        await apiRequest('alterar_senha_admin', { nova_senha: nova.trim() });
+        showToast('✅ Senha do Admin atualizada!');
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      }
+    });
 
     $('form-nova-empresa').addEventListener('submit', async e => {
       e.preventDefault();
-      const res = await fetch(`${API}?acao=criar_empresa`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const btn = $('btn-criar-empresa');
+      btn.disabled = true;
+      try {
+        await apiRequest('criar_empresa', {
           nome: $('new-emp-nome').value.trim(),
           responsavel: $('new-emp-resp').value.trim(),
           whatsapp: $('new-emp-zap').value.trim(),
@@ -1051,62 +1139,20 @@ Qualquer dúvida estou à disposição!`;
           senha: $('new-emp-senha').value.trim(),
           valor_pago: $('new-emp-valor').value,
           ativo: 1
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return showToast('⚠️ ' + (data.erro || 'Erro ao cadastrar'));
-      $('form-nova-empresa').reset();
-      $('new-emp-valor').value = '15.00';
-      showToast('✅ Empresa cadastrada e liberada!');
-      carregarEmpresasAdmin();
+        });
+        $('form-nova-empresa').reset();
+        $('new-emp-valor').value = '15.00';
+        showToast('✅ Empresa cadastrada e liberada!');
+        carregarEmpresasAdmin();
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
     });
 
-    window.alternarStatusEmpresa = async function(id, ativo) {
-      await fetch(`${API}?acao=alternar_status_empresa`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, ativo })
-      });
-      showToast(ativo ? '🔓 Empresa liberada!' : '🔒 Acesso bloqueado!');
-      carregarEmpresasAdmin();
-    };
-
-    window.resetarSenhaEmpresa = async function(id, nome) {
-      const nova = prompt(`Digite a nova senha para "${nome}":`);
-      if (!nova || nova.trim().length < 4) return;
-      await fetch(`${API}?acao=resetar_senha_empresa`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, nova_senha: nova.trim() })
-      });
-      showToast('🔑 Senha atualizada!');
-      carregarEmpresasAdmin();
-    };
-
-    window.excluirEmpresa = async function(id, nome) {
-      if (!confirm(`Tem certeza que deseja excluir "${nome}" e todos os comprovantes dela?`)) return;
-      await fetch(`${API}?acao=excluir_empresa`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id })
-      });
-      showToast('Empresa excluída.');
-      carregarEmpresasAdmin();
-    };
-
-    window.alterarSenhaAdmin = async function() {
-      const nova = prompt('Digite a nova senha do Administrador (mínimo 6 caracteres):');
-      if (!nova || nova.trim().length < 6) return;
-      const res = await fetch(`${API}?acao=alterar_senha_admin`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nova_senha: nova.trim() })
-      });
-      if (res.ok) showToast('✅ Senha do Admin atualizada!');
-    };
-
     // =========================================================================
-    // FUNÇÕES DA EMPRESA LOGADA (COMPROVANTES)
+    // PAINEL DA EMPRESA LOGADA (COMPROVANTES)
     // =========================================================================
     function preencherDadosEmpresa() {
       $('emp-nome').value = empresaAtual.nome || '';
@@ -1129,17 +1175,15 @@ Qualquer dúvida estou à disposição!`;
     });
 
     $('btn-salvar-perfil').addEventListener('click', async () => {
-      const res = await fetch(`${API}?acao=atualizar_perfil_empresa`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const btn = $('btn-salvar-perfil');
+      btn.disabled = true;
+      try {
+        await apiRequest('atualizar_perfil_empresa', {
           nome: $('emp-nome').value.trim(),
           whatsapp: $('emp-tel').value.trim(),
           documento_endereco: $('emp-doc').value.trim(),
           logo_url: logoDataUrl
-        })
-      });
-      if (res.ok) {
+        });
         empresaAtual.nome = $('emp-nome').value.trim();
         empresaAtual.whatsapp = $('emp-tel').value.trim();
         empresaAtual.documento_endereco = $('emp-doc').value.trim();
@@ -1147,6 +1191,10 @@ Qualquer dúvida estou à disposição!`;
         $('top-subtitle').textContent = empresaAtual.nome;
         atualizarPreview();
         showToast('✅ Dados da empresa salvos!');
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -1260,8 +1308,21 @@ Qualquer dúvida estou à disposição!`;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       return { x: clientX - rect.left, y: clientY - rect.top };
     }
-    function startDraw(e) { drawing = true; $('sig-hint').style.display = 'none'; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
-    function moveDraw(e) { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSignature = true; }
+    function startDraw(e) {
+      drawing = true;
+      $('sig-hint').style.display = 'none';
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      hasSignature = true;
+    }
     function endDraw() {
       if (!drawing) return;
       drawing = false;
@@ -1289,31 +1350,36 @@ Qualquer dúvida estou à disposição!`;
     });
 
     async function carregarComprovantesEmpresa() {
-      const res = await fetch(`${API}?acao=listar_comprovantes`);
-      const data = await res.json();
-      cacheComprovantes = data.comprovantes || [];
-      codigoAtual = data.proximo_codigo || '#0001';
-      atualizarPreview();
+      try {
+        const data = await apiRequest('listar_comprovantes');
+        cacheComprovantes = data.comprovantes || [];
+        codigoAtual = data.proximo_codigo || '#0001';
+        atualizarPreview();
 
-      $('hist-count').textContent = cacheComprovantes.length + (cacheComprovantes.length === 1 ? ' salvo' : ' salvos');
-      const box = $('history-list');
-      if (!cacheComprovantes.length) {
-        box.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:8px 0;">Nenhum comprovante emitido ainda.</div>';
-        return;
-      }
-      box.innerHTML = cacheComprovantes.map((h, i) => `
-        <div class="history-item">
-          <div>
-            <strong>${escapeHtml(h.codigo)} • ${escapeHtml(h.cliente_nome)} (${h.tipo})</strong>
-            <span style="display:block; color:var(--muted); font-size:11px;">${escapeHtml(h.item_nome)} • ${h.data_fmt}</span>
+        $('hist-count').textContent = cacheComprovantes.length + (cacheComprovantes.length === 1 ? ' salvo' : ' salvos');
+        const box = $('history-list');
+        if (!cacheComprovantes.length) {
+          box.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:8px 0;">Nenhum comprovante emitido ainda.</div>';
+          return;
+        }
+        box.innerHTML = cacheComprovantes.map((h, i) => `
+          <div class="history-item">
+            <div>
+              <strong>${escapeHtml(h.codigo)} • ${escapeHtml(h.cliente_nome)} (${h.tipo})</strong>
+              <span style="display:block; color:var(--muted); font-size:11px;">${escapeHtml(h.item_nome)} • ${escapeHtml(h.data_fmt)}</span>
+            </div>
+            <button type="button" class="icon-btn" data-open-comp="${i}">Abrir</button>
           </div>
-          <button type="button" class="icon-btn" onclick="abrirComprovanteSalvo(${i})">Abrir</button>
-        </div>
-      `).join('');
+        `).join('');
+      } catch (err) {
+        showToast('⚠️ ' + err.message);
+      }
     }
 
-    window.abrirComprovanteSalvo = function(i) {
-      const h = cacheComprovantes[i];
+    $('history-list').addEventListener('click', e => {
+      const btn = e.target.closest('[data-open-comp]');
+      if (!btn) return;
+      const h = cacheComprovantes[parseInt(btn.dataset.openComp, 10)];
       if (!h) return;
       codigoAtual = h.codigo;
       tipoAtual = h.tipo;
@@ -1332,16 +1398,14 @@ Qualquer dúvida estou à disposição!`;
       }
       atualizarPreview();
       showToast('Comprovante ' + h.codigo + ' carregado!');
-    };
+    });
 
     async function salvarComprovanteNoBanco() {
       const cli = $('cli-nome').value.trim();
       const item = $('item-nome').value.trim();
       if (!cli && !item) return;
-      await fetch(`${API}?acao=salvar_comprovante`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      try {
+        await apiRequest('salvar_comprovante', {
           codigo: codigoAtual,
           tipo: tipoAtual,
           cliente_nome: cli || 'Cliente',
@@ -1350,9 +1414,11 @@ Qualquer dúvida estou à disposição!`;
           valor_status: $('item-valor').value.trim(),
           observacoes: $('item-obs').value.trim(),
           assinatura_base64: hasSignature ? canvas.toDataURL('image/png') : null
-        })
-      });
-      await carregarComprovantesEmpresa();
+        });
+        await carregarComprovantesEmpresa();
+      } catch (err) {
+        showToast('⚠️ Aviso ao salvar histórico: ' + err.message);
+      }
     }
 
     $('btn-novo').addEventListener('click', () => {
@@ -1367,39 +1433,55 @@ Qualquer dúvida estou à disposição!`;
     });
 
     $('btn-download-png').addEventListener('click', async () => {
+      if (typeof html2canvas === 'undefined') {
+        return showToast('⚠️ Aguarde carregar a biblioteca de imagem e tente novamente.');
+      }
       atualizarPreview();
-      await salvarComprovanteNoBanco();
-      showToast('Gerando imagem PNG...');
-      const canvasImg = await html2canvas($('receipt-capture'), { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
-      const link = document.createElement('a');
+      const codSnap = codigoAtual;
       const nomeCli = ($('cli-nome').value.trim() || 'cliente').replace(/[^a-zA-Z0-9]/g, '_');
-      link.download = `RetiraFacil_${codigoAtual.replace('#', '')}_${nomeCli}.png`;
-      link.href = canvasImg.toDataURL('image/png');
-      link.click();
-      showToast('Imagem salva e comprovante registrado!');
+      showToast('Gerando imagem PNG...');
+      try {
+        const canvasImg = await html2canvas($('receipt-capture'), { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
+        const link = document.createElement('a');
+        link.download = `RetiraFacil_${codSnap.replace('#', '')}_${nomeCli}.png`;
+        link.href = canvasImg.toDataURL('image/png');
+        link.click();
+        await salvarComprovanteNoBanco();
+        showToast('Imagem salva e comprovante registrado!');
+      } catch (err) {
+        showToast('⚠️ Erro ao gerar imagem: ' + err.message);
+      }
     });
 
     $('btn-download-pdf').addEventListener('click', async () => {
+      if (typeof html2canvas === 'undefined' || !window.jspdf) {
+        return showToast('⚠️ Aguarde carregar a biblioteca de PDF e tente novamente.');
+      }
       atualizarPreview();
-      await salvarComprovanteNoBanco();
-      showToast('Gerando PDF...');
-      const canvasImg = await html2canvas($('receipt-capture'), { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
-      const imgData = canvasImg.toDataURL('image/png');
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const margin = 25;
-      const imgWidth = pageWidth - margin * 2;
-      const imgHeight = (canvasImg.height * imgWidth) / canvasImg.width;
-      pdf.addImage(imgData, 'PNG', margin, 20, imgWidth, imgHeight);
+      const codSnap = codigoAtual;
       const nomeCli = ($('cli-nome').value.trim() || 'cliente').replace(/[^a-zA-Z0-9]/g, '_');
-      pdf.save(`RetiraFacil_${codigoAtual.replace('#', '')}_${nomeCli}.pdf`);
-      showToast('PDF salvo com sucesso!');
+      showToast('Gerando PDF...');
+      try {
+        const canvasImg = await html2canvas($('receipt-capture'), { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
+        const imgData = canvasImg.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const margin = 25;
+        const imgWidth = pageWidth - margin * 2;
+        const imgHeight = (canvasImg.height * imgWidth) / canvasImg.width;
+        pdf.addImage(imgData, 'PNG', margin, 20, imgWidth, imgHeight);
+        pdf.save(`RetiraFacil_${codSnap.replace('#', '')}_${nomeCli}.pdf`);
+        await salvarComprovanteNoBanco();
+        showToast('PDF salvo com sucesso!');
+      } catch (err) {
+        showToast('⚠️ Erro ao gerar PDF: ' + err.message);
+      }
     });
 
     $('btn-share-whatsapp').addEventListener('click', async () => {
       atualizarPreview();
-      await salvarComprovanteNoBanco();
+      const codSnap = codigoAtual;
       const emp = $('emp-nome').value.trim() || 'Nossa Empresa';
       const cli = $('cli-nome').value.trim() || 'Cliente';
       const item = $('item-nome').value.trim() || 'Item/Serviço';
@@ -1408,20 +1490,20 @@ Qualquer dúvida estou à disposição!`;
       const telRaw = $('cli-doc').value.replace(/\D/g, '');
 
       const linhas = [
-        `*${tipoAtual === 'ENTREGA' ? '📦 COMPROVANTE DE ENTREGA' : '🛠️ TERMO DE RETIRADA'} (${codigoAtual})*`,
+        `*${tipoAtual === 'ENTREGA' ? '📦 COMPROVANTE DE ENTREGA' : '🛠️ TERMO DE RETIRADA'} (${codSnap})*`,
         `*Empresa:* ${emp}`,
         `*Data:* ${$('prev-date').textContent}`,
         `*Cliente:* ${cli}`,
         `*Item:* ${item}`,
         val ? `*Valor/Status:* ${val}` : '',
         obs ? `*Observações:* ${obs}` : '',
-        `
-_Comprovante gerado via RetiraFácil._`
-      ].filter(Boolean).join('
-');
+        '',
+        '_Comprovante gerado via RetiraFácil._'
+      ].filter(Boolean).join('\n');
 
       const phoneParam = telRaw.length >= 10 ? (telRaw.startsWith('55') ? telRaw : '55' + telRaw) : '';
       window.open(`https://wa.me/${phoneParam}?text=${encodeURIComponent(linhas)}`, '_blank', 'noopener,noreferrer');
+      await salvarComprovanteNoBanco();
     });
 
     $('btn-toggle-empresa').addEventListener('click', () => {

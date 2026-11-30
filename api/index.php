@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/config.php';
 
 $db = getDB();
@@ -51,14 +53,16 @@ if ($qtdAdmin === 0) {
 }
 
 $acao = $_GET['acao'] ?? '';
-$input = json_decode(file_get_contents('php://input'), true) ?? [];
+$rawInput = file_get_contents('php://input');
+$input = json_decode($rawInput ?: '{}', true);
+if (!is_array($input)) $input = [];
 
 // 1. SESSÃO ATUAL
 if ($acao === 'sessao') {
     if (!empty($_SESSION['rf_role'])) {
         if ($_SESSION['rf_role'] === 'empresa') {
             $st = $db->prepare("SELECT id, nome, responsavel, whatsapp, documento_endereco, logo_url, email_login, ativo FROM rf_empresas WHERE id = ?");
-            $st->execute([$_SESSION['rf_empresa_id']]);
+            $st->execute([intval($_SESSION['rf_empresa_id'] ?? 0)]);
             $emp = $st->fetch();
             if (!$emp || intval($emp['ativo']) !== 1) {
                 session_destroy();
@@ -74,7 +78,7 @@ if ($acao === 'sessao') {
 // 2. LOGIN DO ADMIN
 if ($acao === 'login_admin') {
     $email = strtolower(trim($input['email'] ?? ''));
-    $senha = $input['senha'] ?? '';
+    $senha = (string)($input['senha'] ?? '');
     $st = $db->prepare("SELECT * FROM rf_admin WHERE email = ? LIMIT 1");
     $st->execute([$email]);
     $adm = $st->fetch();
@@ -82,14 +86,14 @@ if ($acao === 'login_admin') {
         jsonResponse(['erro' => 'E-mail ou senha do administrador inválidos.'], 401);
     }
     $_SESSION['rf_role'] = 'admin';
-    $_SESSION['rf_admin'] = ['id' => $adm['id'], 'nome' => $adm['nome'], 'email' => $adm['email']];
+    $_SESSION['rf_admin'] = ['id' => intval($adm['id']), 'nome' => $adm['nome'], 'email' => $adm['email']];
     jsonResponse(['status' => 'ok', 'role' => 'admin', 'admin' => $_SESSION['rf_admin']]);
 }
 
 // 3. LOGIN DA EMPRESA CLIENTE
 if ($acao === 'login_empresa') {
     $email = strtolower(trim($input['email'] ?? ''));
-    $senha = $input['senha'] ?? '';
+    $senha = (string)($input['senha'] ?? '');
     $st = $db->prepare("SELECT * FROM rf_empresas WHERE email_login = ? LIMIT 1");
     $st->execute([$email]);
     $emp = $st->fetch();
@@ -106,12 +110,13 @@ if ($acao === 'login_empresa') {
 }
 
 if ($acao === 'logout') {
+    $_SESSION = [];
     session_destroy();
     jsonResponse(['status' => 'ok']);
 }
 
 // ============================================================================
-// ROTAS EXCLUSIVAS DO ADMIN (CADASTRAR E LIBERAR EMPRESAS APÓS PAGAMENTO)
+// ROTAS EXCLUSIVAS DO ADMIN
 // ============================================================================
 if (in_array($acao, ['listar_empresas', 'criar_empresa', 'alternar_status_empresa', 'resetar_senha_empresa', 'excluir_empresa', 'alterar_senha_admin'], true)) {
     if (($_SESSION['rf_role'] ?? '') !== 'admin') {
@@ -119,7 +124,9 @@ if (in_array($acao, ['listar_empresas', 'criar_empresa', 'alternar_status_empres
     }
 
     if ($acao === 'listar_empresas') {
-        $st = $db->query("SELECT e.*, (SELECT COUNT(*) FROM rf_comprovantes c WHERE c.empresa_id = e.id) AS total_comprovantes FROM rf_empresas e ORDER BY e.id DESC");
+        $st = $db->query("SELECT e.id, e.nome, e.responsavel, e.whatsapp, e.documento_endereco, e.email_login, e.senha_visivel, e.ativo, e.valor_pago, e.criado_em,
+                          (SELECT COUNT(*) FROM rf_comprovantes c WHERE c.empresa_id = e.id) AS total_comprovantes
+                          FROM rf_empresas e ORDER BY e.id DESC");
         jsonResponse(['empresas' => $st->fetchAll()]);
     }
 
@@ -138,7 +145,7 @@ if (in_array($acao, ['listar_empresas', 'criar_empresa', 'alternar_status_empres
         try {
             $st = $db->prepare("INSERT INTO rf_empresas (nome, responsavel, whatsapp, email_login, senha_hash, senha_visivel, ativo, valor_pago) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
             $st->execute([$nome, $resp, $whats, $email, password_hash($senha, PASSWORD_BCRYPT), $senha, $ativo, $valor]);
-            jsonResponse(['status' => 'ok', 'id' => $db->lastInsertId()]);
+            jsonResponse(['status' => 'ok', 'id' => intval($db->lastInsertId())]);
         } catch (PDOException $e) {
             jsonResponse(['erro' => 'Este login/e-mail já está cadastrado para outra empresa.'], 400);
         }
@@ -154,7 +161,7 @@ if (in_array($acao, ['listar_empresas', 'criar_empresa', 'alternar_status_empres
     if ($acao === 'resetar_senha_empresa') {
         $id = intval($input['id'] ?? 0);
         $nova = trim($input['nova_senha'] ?? '');
-        if (strlen($nova) < 4) jsonResponse(['erro' => 'Senha muito curta.'], 400);
+        if (strlen($nova) < 4) jsonResponse(['erro' => 'Senha muito curta (mínimo 4 caracteres).'], 400);
         $db->prepare("UPDATE rf_empresas SET senha_hash = ?, senha_visivel = ? WHERE id = ?")->execute([password_hash($nova, PASSWORD_BCRYPT), $nova, $id]);
         jsonResponse(['status' => 'ok']);
     }
@@ -168,7 +175,7 @@ if (in_array($acao, ['listar_empresas', 'criar_empresa', 'alternar_status_empres
     if ($acao === 'alterar_senha_admin') {
         $nova = trim($input['nova_senha'] ?? '');
         if (strlen($nova) < 6) jsonResponse(['erro' => 'A nova senha do admin deve ter no mínimo 6 caracteres.'], 400);
-        $db->prepare("UPDATE rf_admin SET senha_hash = ? WHERE id = ?")->execute([password_hash($nova, PASSWORD_BCRYPT), $_SESSION['rf_admin']['id']]);
+        $db->prepare("UPDATE rf_admin SET senha_hash = ? WHERE id = ?")->execute([password_hash($nova, PASSWORD_BCRYPT), intval($_SESSION['rf_admin']['id'])]);
         jsonResponse(['status' => 'ok']);
     }
 }
@@ -193,10 +200,14 @@ if ($acao === 'atualizar_perfil_empresa') {
 }
 
 if ($acao === 'listar_comprovantes') {
-    $st = $db->prepare("SELECT id, codigo, tipo, cliente_nome, cliente_contato, item_nome, valor_status, observacoes, assinatura_base64, DATE_FORMAT(criado_em, '%d/%m/%Y • %H:%i') AS data_fmt FROM rf_comprovantes WHERE empresa_id = ? ORDER BY id DESC LIMIT 50");
+    $st = $db->prepare("SELECT id, codigo, tipo, cliente_nome, cliente_contato, item_nome, valor_status, observacoes, assinatura_base64, DATE_FORMAT(criado_em, '%d/%m/%Y • %H:%i') AS data_fmt
+                        FROM rf_comprovantes WHERE empresa_id = ? ORDER BY id DESC LIMIT 50");
     $st->execute([$empId]);
     $lista = $st->fetchAll();
-    $proxNum = intval($db->query("SELECT COUNT(*) FROM rf_comprovantes WHERE empresa_id = {$empId}")->fetchColumn()) + 1;
+
+    $stCount = $db->prepare("SELECT COUNT(*) FROM rf_comprovantes WHERE empresa_id = ?");
+    $stCount->execute([$empId]);
+    $proxNum = intval($stCount->fetchColumn()) + 1;
     jsonResponse(['comprovantes' => $lista, 'proximo_codigo' => '#' . str_pad((string)$proxNum, 4, '0', STR_PAD_LEFT)]);
 }
 
@@ -212,7 +223,7 @@ if ($acao === 'salvar_comprovante') {
 
     $st = $db->prepare("INSERT INTO rf_comprovantes (empresa_id, codigo, tipo, cliente_nome, cliente_contato, item_nome, valor_status, observacoes, assinatura_base64) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
     $st->execute([$empId, $codigo, $tipo, $cli, $contato, $item, $valor, $obs, $sig]);
-    jsonResponse(['status' => 'ok', 'id' => $db->lastInsertId()]);
+    jsonResponse(['status' => 'ok', 'id' => intval($db->lastInsertId())]);
 }
 
 jsonResponse(['erro' => 'Ação inválida.'], 404);

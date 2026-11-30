@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#070b14" />
+  <title>RetiraFácil — Comprovante Inteligente de Entrega e Retirada</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-glow: radial-gradient(circle at 12% 8%, rgba(6, 182, 212, 0.14), transparent 38%),
+                 radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.14), transparent 40%);
+      --surface: rgba(15, 23, 42, 0.82);
+      --surface-solid: #0f172a;
+      --surface-2: rgba(30, 41, 59, 0.68);
+      --border: rgba(148, 163, 184, 0.15);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #06b6d4;
+      --primary-2: #6366f1;
+      --accent-soft: rgba(6, 182, 212, 0.14);
+      --success: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 18px;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --bg-glow: radial-gradient(circle at 15% 10%, rgba(6, 182, 212, 0.08), transparent 40%),
+                 radial-gradient(circle at 85% 15%, rgba(99, 102, 241, 0.08), transparent 40%);
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
+      --surface-2: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0891b2;
+      --primary-2: #4f46e5;
+      --accent-soft: rgba(8, 145, 178, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    body.light .topbar { background: rgba(255, 255, 255, 0.88); }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-logo-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #6366f1 100%);
+      padding: 2px;
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.32);
+      flex-shrink: 0;
+    }
+    .brand-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      background: #080d1a;
+      display: grid;
+      place-items: center;
+    }
+    .brand-text h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      line-height: 1.05;
+      background: linear-gradient(90deg, #ffffff 30%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    body.light .brand-text h1 {
+      background: linear-gradient(90deg, #0f172a 30%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-text p {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .icon-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    .icon-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .btn-zap-top {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+    body.light .btn-zap-top { color: #059669; }
+
+    /* Auth Portal Screen */
+    .auth-wrapper {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 60px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.28);
+      color: #22d3ee;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -1px;
+      margin-bottom: 14px;
+    }
+    .hero-title span {
+      background: linear-gradient(90deg, #22d3ee, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-desc {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 22px;
+      max-width: 540px;
+    }
+    .hero-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .hf-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .hf-item small {
+      display: block;
+      color: var(--muted);
+      font-weight: 400;
+      font-size: 11px;
+      margin-top: 2px;
+    }
+
+    .sales-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(6, 182, 212, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .sales-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .sales-price {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: #34d399;
+    }
+    body.light .sales-price { color: #059669; }
+    .btn-buy-zap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
+      transition: transform 0.15s ease;
+    }
+    .btn-buy-zap:hover { transform: translateY(-2px); }
+
+    .login-card {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+    }
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(7, 11, 20, 0.55);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    body.light .login-tabs { background: #e2e8f0; }
+    .login-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .login-tab.active-emp {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #fff;
+    }
+    .login-tab.active-adm {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+    }
+
+    /* Shared Forms & Cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+    .section-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--primary); }
+    .field textarea { resize: vertical; min-height: 76px; }
+
+    .btn {
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      color: #ffffff;
+      box-shadow: 0 8px 22px rgba(6, 182, 212, 0.3);
+    }
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      font-weight: 800;
+    }
+    .btn-secondary {
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-whatsapp {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    /* Admin Panel */
+    .admin-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px;
+    }
+    .kpi-card span { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-card strong { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24px; margin-top: 4px; }
+    .emp-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .badge-on { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .badge-off { background: rgba(239, 68, 68, 0.15); color: #f87171; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+
+    /* Empresa Workspace */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+      display: grid;
+      grid-template-columns: 1.06fr 0.94fr;
+      gap: 26px;
+      align-items: start;
+    }
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(7, 11, 20, 0.5);
+      padding: 5px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    body.light .type-switch { background: #e2e8f0; }
+    .type-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .type-btn.active {
+      background: linear-gradient(135deg, #06b6d4, #4f46e5);
+      color: #ffffff;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--text); }
+    .sig-wrap {
+      border: 1.5px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 13px;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      height: 114px;
+      touch-action: none;
+    }
+    #sig-canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+    .sig-hint { position: absolute; bottom: 8px; left: 12px; font-size: 11px; color: #94a3b8; pointer-events: none; }
+    .sig-clear {
+      position: absolute; top: 7px; right: 7px;
+      background: rgba(15, 23, 42, 0.82); color: #fff;
+      border: none; border-radius: 8px; padding: 5px 9px; font-size: 11px; cursor: pointer;
+    }
+    .actions-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .preview-sticky { position: sticky; top: 84px; }
+    .receipt-paper {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 26px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+      border: 1px solid #e2e8f0;
+      position: relative;
+      overflow: hidden;
+    }
+    .receipt-top-stripe {
+      position: absolute; top: 0; left: 0; right: 0; height: 6px;
+      background: linear-gradient(90deg, #06b6d4, #6366f1);
+    }
+    .receipt-head {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+      border-bottom: 1.5px dashed #cbd5e1; padding-bottom: 15px; margin-bottom: 15px;
+    }
+    .receipt-company { display: flex; align-items: center; gap: 11px; }
+    .receipt-logo { width: 44px; height: 44px; border-radius: 11px; object-fit: cover; display: none; }
+    .receipt-company h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 800; color: #0f172a; }
+    .receipt-company p { font-size: 11px; color: #475569; margin-top: 2px; }
+    .receipt-meta { text-align: right; flex-shrink: 0; }
+    .receipt-tag {
+      display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase;
+      padding: 4px 10px; border-radius: 7px; background: #cffafe; color: #155e75;
+    }
+    .receipt-tag.retirada { background: #e0e7ff; color: #3730a3; }
+    .receipt-code { display: block; font-size: 12px; font-weight: 800; color: #1e293b; margin-top: 5px; }
+    .receipt-date { display: block; font-size: 10.5px; color: #64748b; }
+    .receipt-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 12px 14px; margin-bottom: 12px; }
+    .receipt-label { font-size: 10px; font-weight: 800; text-transform: uppercase; color: #64748b; margin-bottom: 3px; }
+    .receipt-val { font-size: 14px; font-weight: 700; color: #0f172a; word-break: break-word; }
+    .receipt-subval { font-size: 12px; color: #334155; margin-top: 3px; white-space: pre-wrap; word-break: break-word; }
+    .receipt-term { font-size: 11px; color: #475569; background: #f1f5f9; padding: 10px 13px; border-radius: 9px; margin-bottom: 14px; }
+    .receipt-sign-area { border-top: 1px solid #e2e8f0; padding-top: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    #preview-sig-img { max-height: 54px; max-width: 220px; object-fit: contain; margin-bottom: 4px; display: none; }
+    .sign-line { width: 74%; border-top: 1px solid #94a3b8; margin-top: 20px; padding-top: 4px; font-size: 11px; font-weight: 600; color: #334155; }
+    .sign-line.has-sig { margin-top: 2px; }
+    .receipt-foot { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; max-height: 230px; overflow-y: auto; }
+    .history-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px;
+    }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; border: 1px solid var(--primary);
+      padding: 11px 20px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 920px) {
+      .auth-wrapper, .container { grid-template-columns: 1fr; }
+      .preview-sticky { position: static; }
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3, .hero-features, .actions-bar, .kpi-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo-wrap" aria-hidden="true">
+          <div class="brand-logo-inner">
+            <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+              <defs>
+                <linearGradient id="rfGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22d3ee"/>
+                  <stop offset="100%" stop-color="#818cf8"/>
+                </linearGradient>
+              </defs>
+              <path d="M5 9.5L14 4.5L23 9.5V18.5L14 23.5L5 18.5V9.5Z" stroke="url(#rfGrad)" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M5 9.5L14 14.5L23 9.5" stroke="url(#rfGrad)" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M14 14.5V23.5" stroke="url(#rfGrad)" stroke-width="1.8"/>
+              <circle cx="21" cy="20" r="5.5" fill="#10b981" stroke="#080d1a" stroke-width="1.6"/>
+              <path d="M18.8 20L20.3 21.5L23.3 18.5" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="brand-text">
+          <h1>RetiraFácil</h1>
+          <p id="top-subtitle">Comprovante Rápido de Entrega & Retirada</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="https://wa.me/5528999863947?text=Ol%C3%A1!%20Quero%20adquirir%20o%20acesso%20ao%20sistema%20RetiraF%C3%A1cil%20(R%24%2015%2C00)." target="_blank" rel="noopener noreferrer" class="icon-btn btn-zap-top" id="btn-top-zap">💬 Adquirir Acesso</a>
+        <button type="button" class="icon-btn hidden" id="btn-toggle-empresa">⚙️ Minha Empresa</button>
+        <button type="button" class="icon-btn" id="btn-theme" title="Alternar tema">🌓</button>
+        <button type="button" class="icon-btn hidden" id="btn-logout" style="color:#f87171;">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. TELA DE PORTAL / LOGIN SEPARADO (EMPRESA E ADMIN) -->
+  <section id="view-auth" class="auth-wrapper">
+    <div>
+      <div class="hero-tag">⚡ SEM MENSALIDADE • ACESSO VITALÍCIO POR R$ 15,00</div>
+      <h2 class="hero-title">Comprovantes de Entrega e Retirada <span>em 15 segundos</span>.</h2>
+      <p class="hero-desc">
+        Ideal para assistências técnicas, confeitarias, lavanderias, lojas de locação e prestadores de serviço. Gere recibos com assinatura na tela, imagem PNG, PDF e envio direto no WhatsApp.
+      </p>
+
+      <div class="hero-features">
+        <div class="hf-item">✍️ Assinatura na Tela<small>Cliente assina direto no celular</small></div>
+        <div class="hf-item">🖼️ PNG & PDF na Hora<small>Pronto para mandar no WhatsApp</small></div>
+        <div class="hf-item">🏢 Sua Logo & Dados<small>Comprovante personalizado</small></div>
+        <div class="hf-item">☁️ Histórico na Nuvem<small>Acesse de qualquer dispositivo</small></div>
+      </div>
+
+      <div class="sales-box">
+        <div class="sales-box-head">
+          <div>
+            <strong style="font-size:14px;">Ainda não tem login e senha?</strong>
+            <p style="font-size:12px; color:var(--muted);">Chame no WhatsApp, faça o Pix e receba seu acesso liberado na hora.</p>
+          </div>
+          <div class="sales-price">R$ 15,00<span style="font-size:11px; font-weight:500; display:block; color:var(--muted);">pagamento único</span></div>
+        </div>
+        <a href="https://wa.me/5528999863947?text=Ol%C3%A1!%20Vi%20o%20sistema%20RetiraF%C3%A1cil%20e%20quero%20pagar%20os%20R%24%2015%2C00%20para%20receber%20meu%20login%20e%20senha." target="_blank" rel="noopener noreferrer" class="btn-buy-zap">
+          💬 Comprar Acesso no WhatsApp (28) 99986-3947
+        </a>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <div class="login-tabs">
+        <button type="button" class="login-tab active-emp" id="tab-emp" onclick="setLoginMode('empresa')">🏢 Sou Empresa</button>
+        <button type="button" class="login-tab" id="tab-adm" onclick="setLoginMode('admin')">🔐 Sou Admin</button>
+      </div>
+
+      <h3 id="login-heading" style="font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; margin-bottom:4px;">Acesso da Empresa</h3>
+      <p id="login-sub" style="font-size:12px; color:var(--muted); margin-bottom:16px;">Entre com o login e senha enviados após a ativação.</p>
+
+      <div id="login-error" class="hidden" style="background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.35); color:#fca5a5; padding:10px 12px; border-radius:10px; font-size:12px; margin-bottom:14px;"></div>
+
+      <form id="form-login">
+        <div class="field">
+          <label id="lbl-login-user">E-mail ou Login da Empresa</label>
+          <input type="text" id="login-email" required placeholder="empresa@email.com" />
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" id="login-senha" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-submit-login" style="width:100%; margin-top:4px;">Entrar no Sistema →</button>
+      </form>
+
+      <div id="box-zap-ajuda" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); text-align:center; font-size:12px; color:var(--muted);">
+        Precisa liberar seu acesso ou recuperar senha?<br/>
+        <a href="https://wa.me/5528999863947?text=Ol%C3%A1!%20Preciso%20de%20ajuda%20com%20meu%20acesso%20ao%20RetiraF%C3%A1cil." target="_blank" rel="noopener noreferrer" style="color:#34d399; font-weight:700; text-decoration:none;">Falar no WhatsApp (28) 99986-3947 ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PAINEL DO ADMIN (CADASTRAR E LIBERAR EMPRESAS APÓS PAGAMENTO) -->
+  <section id="view-admin" class="admin-container hidden">
+    <div class="kpi-row">
+      <div class="kpi-card"><span>Total de Empresas</span><strong id="adm-kpi-total">0</strong></div>
+      <div class="kpi-card"><span>Empresas Liberadas</span><strong id="adm-kpi-ativas" style="color:#34d399;">0</strong></div>
+      <div class="kpi-card"><span>Bloqueadas / Pendentes</span><strong id="adm-kpi-bloq" style="color:#f87171;">0</strong></div>
+      <div class="kpi-card"><span>Faturamento Registrado</span><strong id="adm-kpi-fat" style="color:#38bdf8;">R$ 0,00</strong></div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">➕ Cadastrar e Liberar Nova Empresa (Pós-Pagamento WhatsApp)</div>
+        <button type="button" class="icon-btn" onclick="alterarSenhaAdmin()">🔑 Alterar Senha Admin</button>
+      </div>
+      <form id="form-nova-empresa">
+        <div class="grid-3">
+          <div class="field">
+            <label>Nome da Empresa *</label>
+            <input type="text" id="new-emp-nome" required placeholder="Ex: Confeitaria Doce Mel" />
+          </div>
+          <div class="field">
+            <label>Responsável</label>
+            <input type="text" id="new-emp-resp" placeholder="Ex: Maria Oliveira" />
+          </div>
+          <div class="field">
+            <label>WhatsApp do Cliente</label>
+            <input type="text" id="new-emp-zap" placeholder="Ex: 28999887766" />
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field">
+            <label>Login / E-mail de Acesso *</label>
+            <input type="text" id="new-emp-login" required placeholder="Ex: docemel@gmail.com" />
+          </div>
+          <div class="field">
+            <label>Senha de Acesso *</label>
+            <input type="text" id="new-emp-senha" required placeholder="Ex: doce2026" />
+          </div>
+          <div class="field">
+            <label>Valor Pago (R$)</label>
+            <input type="number" step="0.01" id="new-emp-valor" value="15.00" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-amber">✅ Cadastrar e Liberar Empresa</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <div class="section-title">🏢 Empresas Cadastradas</div>
+        <button type="button" class="icon-btn" onclick="carregarEmpresasAdmin()">🔄 Atualizar</button>
+      </div>
+      <div id="adm-lista-empresas"></div>
+    </div>
+  </section>
+
+  <!-- 3. PAINEL DA EMPRESA CLIENTE (GERADOR DE COMPROVANTES) -->
+  <main id="view-empresa" class="container hidden">
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+      <section class="card" id="card-empresa">
+        <div class="section-header">
+          <div class="section-title">🏢 Dados da Sua Empresa</div>
+          <button type="button" class="btn btn-primary" id="btn-salvar-perfil" style="padding:7px 14px; font-size:12px;">💾 Salvar Dados</button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Nome da Empresa / Profissional</label>
+            <input type="text" id="emp-nome" />
+          </div>
+          <div class="field">
+            <label>WhatsApp / Telefone</label>
+            <input type="text" id="emp-tel" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 0;">
+          <div class="field" style="margin-bottom: 0;">
+            <label>Endereço ou CNPJ / CPF</label>
+            <input type="text" id="emp-doc" placeholder="Ex: Rua Central, 120 - Centro" />
+          </div>
+          <div class="field" style="margin-bottom: 0;">
+            <label>Sua Logo (opcional)</label>
+            <input type="file" id="emp-logo" accept="image/*" style="padding: 8px 10px; font-size: 12px;" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header">
+          <div class="section-title">📝 Preencher Comprovante</div>
+          <button type="button" class="icon-btn" id="btn-novo" style="padding: 6px 11px;">+ Novo</button>
+        </div>
+
+        <div class="type-switch">
+          <button type="button" class="type-btn active" data-tipo="ENTREGA">📦 Comprovante de Entrega</button>
+          <button type="button" class="type-btn" data-tipo="RETIRADA">🛠️ Termo de Retirada / Entrada</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Nome do Cliente *</label>
+            <input type="text" id="cli-nome" placeholder="Ex: João da Silva" />
+          </div>
+          <div class="field">
+            <label>WhatsApp ou CPF do Cliente</label>
+            <input type="text" id="cli-doc" placeholder="Ex: (28) 98888-1111" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Produto / Equipamento / Pedido *</label>
+            <input type="text" id="item-nome" placeholder="Ex: iPhone 13 / Bolo 2kg / Edredom" />
+          </div>
+          <div class="field">
+            <label>Valor / Situação</label>
+            <input type="text" id="item-valor" placeholder="Ex: R$ 150,00 (Pago via Pix)" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Estado do Item & Observações</label>
+          <textarea id="item-obs" placeholder="Ex: Item conferido e testado na presença do cliente, sem avarias."></textarea>
+          <div class="chips">
+            <button type="button" class="chip" data-obs="Item conferido e testado na presença do cliente, em perfeito estado.">✓ Conferido e testado</button>
+            <button type="button" class="chip" data-obs="Entregue lacrado e sem avarias externas.">✓ Lacrado sem avarias</button>
+            <button type="button" class="chip" data-obs="Equipamento recebido com marcas de uso; aguardando orçamento técnico.">✓ Com marcas de uso</button>
+            <button type="button" class="chip" data-obs="Peças conferidas conforme checklist de locação. Devolução na data combinada.">✓ Checklist locação</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom: 0;">
+          <label>Assinatura Digital na Tela (opcional)</label>
+          <div class="sig-wrap">
+            <canvas id="sig-canvas"></canvas>
+            <span class="sig-hint" id="sig-hint">Assine aqui com o dedo ou mouse</span>
+            <button type="button" class="sig-clear" id="btn-clear-sig">Limpar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-header" style="margin-bottom: 6px;">
+          <div class="section-title">🕒 Comprovantes Salvos na Nuvem</div>
+          <span style="font-size: 11px; color: var(--muted);" id="hist-count">0 salvos</span>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </section>
+    </div>
+
+    <div class="preview-sticky">
+      <div class="receipt-paper" id="receipt-capture">
+        <div class="receipt-top-stripe" id="prev-stripe"></div>
+        <div class="receipt-head">
+          <div class="receipt-company">
+            <img id="prev-logo" class="receipt-logo" alt="Logo" />
+            <div>
+              <h2 id="prev-emp-nome">Sua Empresa</h2>
+              <p id="prev-emp-info">Comprovante Digital</p>
+            </div>
+          </div>
+          <div class="receipt-meta">
+            <span class="receipt-tag" id="prev-tag">COMPROVANTE DE ENTREGA</span>
+            <span class="receipt-code" id="prev-code">#0001</span>
+            <span class="receipt-date" id="prev-date"></span>
+          </div>
+        </div>
+
+        <div class="receipt-box">
+          <div class="receipt-label">Cliente / Recebedor</div>
+          <div class="receipt-val" id="prev-cli-nome">Nome do Cliente</div>
+          <div class="receipt-subval" id="prev-cli-doc" style="display:none;"></div>
+        </div>
+
+        <div class="receipt-box">
+          <div class="receipt-label">Item / Serviço Discriminado</div>
+          <div class="receipt-val" id="prev-item-nome">Descrição do produto ou serviço</div>
+          <div class="receipt-subval" id="prev-item-valor" style="font-weight: 700; color: #0891b2; display:none;"></div>
+          <div class="receipt-subval" id="prev-item-obs" style="margin-top: 6px;">Conferido no ato, sem observações adicionais.</div>
+        </div>
+
+        <div class="receipt-term" id="prev-term">
+          Declaro que recebi o(s) item(ns) acima descrito(s), conferido(s) e de acordo com as condições e observações registradas neste comprovante.
+        </div>
+
+        <div class="receipt-sign-area">
+          <img id="preview-sig-img" alt="Assinatura" />
+          <div class="sign-line" id="prev-sign-line">Assinatura do Cliente / Responsável</div>
+        </div>
+
+        <div class="receipt-foot">
+          <span>Gerado via RetiraFácil</span>
+          <span>Via Digital do Cliente</span>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <button type="button" class="btn btn-primary" id="btn-download-png">🖼️ Salvar Imagem (PNG)</button>
+        <button type="button" class="btn btn-secondary" id="btn-download-pdf">📄 Salvar PDF</button>
+        <button type="button" class="btn btn-whatsapp" id="btn-share-whatsapp">💬 Enviar no WhatsApp</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = './api/index.php';
+    const ADMIN_WHATSAPP = '5528999863947';
+    let loginMode = 'empresa';
+    let empresaAtual = null;
+    let tipoAtual = 'ENTREGA';
+    let codigoAtual = '#0001';
+    let logoDataUrl = '';
+    let hasSignature = false;
+    let cacheComprovantes = [];
+
+    const $ = id => document.getElementById(id);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function setLoginMode(mode) {
+      loginMode = mode;
+      $('login-error').classList.add('hidden');
+      if (mode === 'empresa') {
+        $('tab-emp').className = 'login-tab active-emp';
+        $('tab-adm').className = 'login-tab';
+        $('login-heading').textContent = 'Acesso da Empresa';
+        $('login-sub').textContent = 'Entre com o login e senha enviados após a ativação.';
+        $('lbl-login-user').textContent = 'E-mail ou Login da Empresa';
+        $('login-email').placeholder = 'empresa@email.com';
+        $('btn-submit-login').className = 'btn btn-primary';
+        $('box-zap-ajuda').classList.remove('hidden');
+      } else {
+        $('tab-emp').className = 'login-tab';
+        $('tab-adm').className = 'login-tab active-adm';
+        $('login-heading').textContent = 'Painel do Administrador';
+        $('login-sub').textContent = 'Área restrita para cadastrar e liberar empresas.';
+        $('lbl-login-user').textContent = 'E-mail do Administrador';
+        $('login-email').placeholder = 'passonicarol@gmail.com';
+        $('btn-submit-login').className = 'btn btn-amber';
+        $('box-zap-ajuda').classList.add('hidden');
+      }
+    }
+
+    function mostrarTela(tela) {
+      $('view-auth').classList.add('hidden');
+      $('view-admin').classList.add('hidden');
+      $('view-empresa').classList.add('hidden');
+      $('btn-top-zap').classList.toggle('hidden', tela !== 'auth');
+      $('btn-logout').classList.toggle('hidden', tela === 'auth');
+      $('btn-toggle-empresa').classList.toggle('hidden', tela !== 'empresa');
+
+      if (tela === 'auth') {
+        $('top-subtitle').textContent = 'Comprovante Rápido de Entrega & Retirada';
+        $('view-auth').classList.remove('hidden');
+      } else if (tela === 'admin') {
+        $('top-subtitle').textContent = 'Administração • Gestão de Clientes';
+        $('view-admin').classList.remove('hidden');
+        carregarEmpresasAdmin();
+      } else if (tela === 'empresa') {
+        $('top-subtitle').textContent = empresaAtual.nome;
+        $('view-empresa').classList.remove('hidden');
+        preencherDadosEmpresa();
+        carregarComprovantesEmpresa();
+        setTimeout(resizeCanvas, 60);
+      }
+    }
+
+    // Checar sessão ativa ao carregar
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (localStorage.getItem('retirafacil_theme') === 'light') document.body.classList.add('light');
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === '1') setLoginMode('admin');
+
+      try {
+        const res = await fetch(`${API}?acao=sessao`);
+        const data = await res.json();
+        if (data.logado) {
+          if (data.role === 'admin') return mostrarTela('admin');
+          if (data.role === 'empresa') {
+            empresaAtual = data.empresa;
+            return mostrarTela('empresa');
+          }
+        }
+      } catch (e) {}
+      mostrarTela('auth');
+    });
+
+    // Submit Login
+    $('form-login').addEventListener('submit', async e => {
+      e.preventDefault();
+      const errEl = $('login-error');
+      errEl.classList.add('hidden');
+      const acao = loginMode === 'admin' ? 'login_admin' : 'login_empresa';
+      try {
+        const res = await fetch(`${API}?acao=${acao}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: $('login-email').value.trim(),
+            senha: $('login-senha').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errEl.textContent = data.erro || 'Erro ao entrar.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        $('login-senha').value = '';
+        if (data.role === 'admin') {
+          mostrarTela('admin');
+        } else {
+          empresaAtual = data.empresa;
+          mostrarTela('empresa');
+        }
+      } catch (err) {
+        errEl.textContent = 'Falha de conexão com o servidor.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    $('btn-logout').addEventListener('click', async () => {
+      await fetch(`${API}?acao=logout`);
+      empresaAtual = null;
+      mostrarTela('auth');
+    });
+
+    // =========================================================================
+    // FUNÇÕES DO PAINEL ADMIN
+    // =========================================================================
+    async function carregarEmpresasAdmin() {
+      const res = await fetch(`${API}?acao=listar_empresas`);
+      const data = await res.json();
+      const lista = data.empresas || [];
+
+      const ativas = lista.filter(e => parseInt(e.ativo) === 1).length;
+      const bloq = lista.length - ativas;
+      const fat = lista.reduce((acc, e) => acc + parseFloat(e.valor_pago || 0), 0);
+
+      $('adm-kpi-total').textContent = lista.length;
+      $('adm-kpi-ativas').textContent = ativas;
+      $('adm-kpi-bloq').textContent = bloq;
+      $('adm-kpi-fat').textContent = 'R$ ' + fat.toFixed(2).replace('.', ',');
+
+      const box = $('adm-lista-empresas');
+      if (!lista.length) {
+        box.innerHTML = '<p style="font-size:13px; color:var(--muted);">Nenhuma empresa cadastrada ainda.</p>';
+        return;
+      }
+
+      box.innerHTML = lista.map(e => {
+        const isAtivo = parseInt(e.ativo) === 1;
+        const zapNum = (e.whatsapp || '').replace(/\D/g, '');
+        const msgCredenciais = `Olá${e.responsavel ? ' ' + e.responsavel : ''}! Seu acesso ao sistema *RetiraFácil* foi liberado ✅
+
+🔗 *Link:* ${window.location.origin}${window.location.pathname}
+👤 *Login:* ${e.email_login}
+🔑 *Senha:* ${e.senha_visivel || '(definida no cadastro)'}
+
+Qualquer dúvida estou à disposição!`;
+        const zapLink = zapNum.length >= 10
+          ? `https://wa.me/${zapNum.startsWith('55') ? zapNum : '55' + zapNum}?text=${encodeURIComponent(msgCredenciais)}`
+          : `https://wa.me/?text=${encodeURIComponent(msgCredenciais)}`;
+
+        return `
+          <div class="emp-row">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                <strong style="font-size:15px;">${escapeHtml(e.nome)}</strong>
+                <span class="${isAtivo ? 'badge-on' : 'badge-off'}">${isAtivo ? 'LIBERADA' : 'BLOQUEADA'}</span>
+              </div>
+              <div style="font-size:12px; color:var(--muted);">
+                Login: <strong style="color:var(--text);">${escapeHtml(e.email_login)}</strong> •
+                Senha: <strong style="color:#38bdf8;">${escapeHtml(e.senha_visivel || '****')}</strong> •
+                Comprovantes: ${e.total_comprovantes || 0}
+              </div>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <a href="${zapLink}" target="_blank" rel="noopener noreferrer" class="icon-btn btn-zap-top">📲 Enviar Login no Zap</a>
+              <button type="button" class="icon-btn" onclick="alternarStatusEmpresa(${e.id}, ${isAtivo ? 0 : 1})">
+                ${isAtivo ? '🔒 Bloquear' : '🔓 Liberar'}
+              </button>
+              <button type="button" class="icon-btn" onclick="resetarSenhaEmpresa(${e.id}, '${escapeHtml(e.nome)}')">🔑 Senha</button>
+              <button type="button" class="icon-btn" style="color:#f87171;" onclick="excluirEmpresa(${e.id}, '${escapeHtml(e.nome)}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    $('form-nova-empresa').addEventListener('submit', async e => {
+      e.preventDefault();
+      const res = await fetch(`${API}?acao=criar_empresa`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nome: $('new-emp-nome').value.trim(),
+          responsavel: $('new-emp-resp').value.trim(),
+          whatsapp: $('new-emp-zap').value.trim(),
+          email_login: $('new-emp-login').value.trim(),
+          senha: $('new-emp-senha').value.trim(),
+          valor_pago: $('new-emp-valor').value,
+          ativo: 1
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast('⚠️ ' + (data.erro || 'Erro ao cadastrar'));
+      $('form-nova-empresa').reset();
+      $('new-emp-valor').value = '15.00';
+      showToast('✅ Empresa cadastrada e liberada!');
+      carregarEmpresasAdmin();
+    });
+
+    window.alternarStatusEmpresa = async function(id, ativo) {
+      await fetch(`${API}?acao=alternar_status_empresa`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, ativo })
+      });
+      showToast(ativo ? '🔓 Empresa liberada!' : '🔒 Acesso bloqueado!');
+      carregarEmpresasAdmin();
+    };
+
+    window.resetarSenhaEmpresa = async function(id, nome) {
+      const nova = prompt(`Digite a nova senha para "${nome}":`);
+      if (!nova || nova.trim().length < 4) return;
+      await fetch(`${API}?acao=resetar_senha_empresa`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, nova_senha: nova.trim() })
+      });
+      showToast('🔑 Senha atualizada!');
+      carregarEmpresasAdmin();
+    };
+
+    window.excluirEmpresa = async function(id, nome) {
+      if (!confirm(`Tem certeza que deseja excluir "${nome}" e todos os comprovantes dela?`)) return;
+      await fetch(`${API}?acao=excluir_empresa`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      showToast('Empresa excluída.');
+      carregarEmpresasAdmin();
+    };
+
+    window.alterarSenhaAdmin = async function() {
+      const nova = prompt('Digite a nova senha do Administrador (mínimo 6 caracteres):');
+      if (!nova || nova.trim().length < 6) return;
+      const res = await fetch(`${API}?acao=alterar_senha_admin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nova_senha: nova.trim() })
+      });
+      if (res.ok) showToast('✅ Senha do Admin atualizada!');
+    };
+
+    // =========================================================================
+    // FUNÇÕES DA EMPRESA LOGADA (COMPROVANTES)
+    // =========================================================================
+    function preencherDadosEmpresa() {
+      $('emp-nome').value = empresaAtual.nome || '';
+      $('emp-tel').value = empresaAtual.whatsapp || '';
+      $('emp-doc').value = empresaAtual.documento_endereco || '';
+      logoDataUrl = empresaAtual.logo_url || '';
+      atualizarPreview();
+    }
+
+    $('emp-logo').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        logoDataUrl = ev.target.result;
+        atualizarPreview();
+        showToast('Logo carregada! Clique em "Salvar Dados" para gravar.');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('btn-salvar-perfil').addEventListener('click', async () => {
+      const res = await fetch(`${API}?acao=atualizar_perfil_empresa`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          nome: $('emp-nome').value.trim(),
+          whatsapp: $('emp-tel').value.trim(),
+          documento_endereco: $('emp-doc').value.trim(),
+          logo_url: logoDataUrl
+        })
+      });
+      if (res.ok) {
+        empresaAtual.nome = $('emp-nome').value.trim();
+        empresaAtual.whatsapp = $('emp-tel').value.trim();
+        empresaAtual.documento_endereco = $('emp-doc').value.trim();
+        empresaAtual.logo_url = logoDataUrl;
+        $('top-subtitle').textContent = empresaAtual.nome;
+        atualizarPreview();
+        showToast('✅ Dados da empresa salvos!');
+      }
+    });
+
+    function formatarDataAgora() {
+      const d = new Date();
+      return d.toLocaleDateString('pt-BR') + ' • ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    document.querySelectorAll('.type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tipoAtual = btn.dataset.tipo;
+        atualizarPreview();
+      });
+    });
+
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const atual = $('item-obs').value.trim();
+        $('item-obs').value = atual ? atual + ' ' + chip.dataset.obs : chip.dataset.obs;
+        atualizarPreview();
+      });
+    });
+
+    function atualizarPreview() {
+      const empNome = $('emp-nome').value.trim() || 'Sua Empresa';
+      const empTel = $('emp-tel').value.trim();
+      const empDoc = $('emp-doc').value.trim();
+      const infoParts = [empTel, empDoc].filter(Boolean);
+
+      $('prev-emp-nome').textContent = empNome;
+      $('prev-emp-info').textContent = infoParts.length ? infoParts.join(' • ') : 'Comprovante Digital';
+
+      const logoEl = $('prev-logo');
+      if (logoDataUrl) {
+        logoEl.src = logoDataUrl;
+        logoEl.style.display = 'block';
+      } else {
+        logoEl.style.display = 'none';
+      }
+
+      const tagEl = $('prev-tag');
+      const stripeEl = $('prev-stripe');
+      const termEl = $('prev-term');
+
+      if (tipoAtual === 'ENTREGA') {
+        tagEl.textContent = 'COMPROVANTE DE ENTREGA';
+        tagEl.classList.remove('retirada');
+        stripeEl.style.background = 'linear-gradient(90deg, #06b6d4, #6366f1)';
+        termEl.textContent = 'Declaro que recebi o(s) item(ns) acima descrito(s), conferido(s) e de acordo com as condições e observações registradas neste comprovante.';
+      } else {
+        tagEl.textContent = 'TERMO DE RETIRADA / ENTRADA';
+        tagEl.classList.add('retirada');
+        stripeEl.style.background = 'linear-gradient(90deg, #4f46e5, #06b6d4)';
+        termEl.textContent = 'Confirmamos a retirada/recebimento do(s) item(ns) acima sob responsabilidade da empresa para análise, serviço ou guarda, conforme estado descrito.';
+      }
+
+      $('prev-code').textContent = codigoAtual;
+      $('prev-date').textContent = formatarDataAgora();
+
+      const cliNome = $('cli-nome').value.trim() || 'Nome do Cliente';
+      const cliDoc = $('cli-doc').value.trim();
+      $('prev-cli-nome').textContent = cliNome;
+      if (cliDoc) {
+        $('prev-cli-doc').textContent = cliDoc;
+        $('prev-cli-doc').style.display = 'block';
+      } else {
+        $('prev-cli-doc').style.display = 'none';
+      }
+
+      const itemNome = $('item-nome').value.trim() || 'Descrição do produto ou serviço';
+      const itemValor = $('item-valor').value.trim();
+      const itemObs = $('item-obs').value.trim();
+
+      $('prev-item-nome').textContent = itemNome;
+      if (itemValor) {
+        $('prev-item-valor').textContent = 'Valor / Status: ' + itemValor;
+        $('prev-item-valor').style.display = 'block';
+      } else {
+        $('prev-item-valor').style.display = 'none';
+      }
+      $('prev-item-obs').textContent = itemObs || 'Conferido no ato, sem observações adicionais.';
+    }
+
+    ['emp-nome', 'emp-tel', 'emp-doc', 'cli-nome', 'cli-doc', 'item-nome', 'item-valor', 'item-obs'].forEach(id => {
+      $(id).addEventListener('input', atualizarPreview);
+    });
+
+    // Assinatura
+    const canvas = $('sig-canvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a';
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+    function startDraw(e) { drawing = true; $('sig-hint').style.display = 'none'; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+    function moveDraw(e) { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); hasSignature = true; }
+    function endDraw() {
+      if (!drawing) return;
+      drawing = false;
+      if (hasSignature) {
+        const img = $('preview-sig-img');
+        img.src = canvas.toDataURL('image/png');
+        img.style.display = 'block';
+        $('prev-sign-line').classList.add('has-sig');
+      }
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+
+    $('btn-clear-sig').addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSignature = false;
+      $('sig-hint').style.display = 'block';
+      $('preview-sig-img').style.display = 'none';
+      $('prev-sign-line').classList.remove('has-sig');
+    });
+
+    async function carregarComprovantesEmpresa() {
+      const res = await fetch(`${API}?acao=listar_comprovantes`);
+      const data = await res.json();
+      cacheComprovantes = data.comprovantes || [];
+      codigoAtual = data.proximo_codigo || '#0001';
+      atualizarPreview();
+
+      $('hist-count').textContent = cacheComprovantes.length + (cacheComprovantes.length === 1 ? ' salvo' : ' salvos');
+      const box = $('history-list');
+      if (!cacheComprovantes.length) {
+        box.innerHTML = '<div style="font-size:12px; color:var(--muted); padding:8px 0;">Nenhum comprovante emitido ainda.</div>';
+        return;
+      }
+      box.innerHTML = cacheComprovantes.map((h, i) => `
+        <div class="history-item">
+          <div>
+            <strong>${escapeHtml(h.codigo)} • ${escapeHtml(h.cliente_nome)} (${h.tipo})</strong>
+            <span style="display:block; color:var(--muted); font-size:11px;">${escapeHtml(h.item_nome)} • ${h.data_fmt}</span>
+          </div>
+          <button type="button" class="icon-btn" onclick="abrirComprovanteSalvo(${i})">Abrir</button>
+        </div>
+      `).join('');
+    }
+
+    window.abrirComprovanteSalvo = function(i) {
+      const h = cacheComprovantes[i];
+      if (!h) return;
+      codigoAtual = h.codigo;
+      tipoAtual = h.tipo;
+      document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.tipo === tipoAtual));
+      $('cli-nome').value = h.cliente_nome;
+      $('cli-doc').value = h.cliente_contato || '';
+      $('item-nome').value = h.item_nome;
+      $('item-valor').value = h.valor_status || '';
+      $('item-obs').value = h.observacoes || '';
+      if (h.assinatura_base64) {
+        $('preview-sig-img').src = h.assinatura_base64;
+        $('preview-sig-img').style.display = 'block';
+        $('prev-sign-line').classList.add('has-sig');
+      } else {
+        $('btn-clear-sig').click();
+      }
+      atualizarPreview();
+      showToast('Comprovante ' + h.codigo + ' carregado!');
+    };
+
+    async function salvarComprovanteNoBanco() {
+      const cli = $('cli-nome').value.trim();
+      const item = $('item-nome').value.trim();
+      if (!cli && !item) return;
+      await fetch(`${API}?acao=salvar_comprovante`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          codigo: codigoAtual,
+          tipo: tipoAtual,
+          cliente_nome: cli || 'Cliente',
+          cliente_contato: $('cli-doc').value.trim(),
+          item_nome: item || 'Item',
+          valor_status: $('item-valor').value.trim(),
+          observacoes: $('item-obs').value.trim(),
+          assinatura_base64: hasSignature ? canvas.toDataURL('image/png') : null
+        })
+      });
+      await carregarComprovantesEmpresa();
+    }
+
+    $('btn-novo').addEventListener('click', () => {
+      $('cli-nome').value = '';
+      $('cli-doc').value = '';
+      $('item-nome').value = '';
+      $('item-valor').value = '';
+      $('item-obs').value = '';
+      $('btn-clear-sig').click();
+      carregarComprovantesEmpresa();
+      showToast('Pronto para novo comprovante!');
+    });
+
+    $('btn-download-png').addEventListener('click', async () => {
+      atualizarPreview();
+      await salvarComprovanteNoBanco();
+      showToast('Gerando imagem PNG...');
+      const canvasImg = await html2canvas($('receipt-capture'), { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
+      const link = document.createElement('a');
+      const nomeCli = ($('cli-nome').value.trim() || 'cliente').replace(/[^a-zA-Z0-9]/g, '_');
+      link.download = `RetiraFacil_${codigoAtual.replace('#', '')}_${nomeCli}.png`;
+      link.href = canvasImg.toDataURL('image/png');
+      link.click();
+      showToast('Imagem salva e comprovante registrado!');
+    });
+
+    $('btn-download-pdf').addEventListener('click', async () => {
+      atualizarPreview();
+      await salvarComprovanteNoBanco();
+      showToast('Gerando PDF...');
+      const canvasImg = await html2canvas($('receipt-capture'), { scale: 2.5, backgroundColor: '#ffffff', useCORS: true });
+      const imgData = canvasImg.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const margin = 25;
+      const imgWidth = pageWidth - margin * 2;
+      const imgHeight = (canvasImg.height * imgWidth) / canvasImg.width;
+      pdf.addImage(imgData, 'PNG', margin, 20, imgWidth, imgHeight);
+      const nomeCli = ($('cli-nome').value.trim() || 'cliente').replace(/[^a-zA-Z0-9]/g, '_');
+      pdf.save(`RetiraFacil_${codigoAtual.replace('#', '')}_${nomeCli}.pdf`);
+      showToast('PDF salvo com sucesso!');
+    });
+
+    $('btn-share-whatsapp').addEventListener('click', async () => {
+      atualizarPreview();
+      await salvarComprovanteNoBanco();
+      const emp = $('emp-nome').value.trim() || 'Nossa Empresa';
+      const cli = $('cli-nome').value.trim() || 'Cliente';
+      const item = $('item-nome').value.trim() || 'Item/Serviço';
+      const val = $('item-valor').value.trim();
+      const obs = $('item-obs').value.trim();
+      const telRaw = $('cli-doc').value.replace(/\D/g, '');
+
+      const linhas = [
+        `*${tipoAtual === 'ENTREGA' ? '📦 COMPROVANTE DE ENTREGA' : '🛠️ TERMO DE RETIRADA'} (${codigoAtual})*`,
+        `*Empresa:* ${emp}`,
+        `*Data:* ${$('prev-date').textContent}`,
+        `*Cliente:* ${cli}`,
+        `*Item:* ${item}`,
+        val ? `*Valor/Status:* ${val}` : '',
+        obs ? `*Observações:* ${obs}` : '',
+        `
+_Comprovante gerado via RetiraFácil._`
+      ].filter(Boolean).join('
+');
+
+      const phoneParam = telRaw.length >= 10 ? (telRaw.startsWith('55') ? telRaw : '55' + telRaw) : '';
+      window.open(`https://wa.me/${phoneParam}?text=${encodeURIComponent(linhas)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    $('btn-toggle-empresa').addEventListener('click', () => {
+      const card = $('card-empresa');
+      card.style.display = card.style.display === 'none' ? 'block' : 'none';
+    });
+
+    $('btn-theme').addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      localStorage.setItem('retirafacil_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    });
+  </script>
+</body>
+</html>
